@@ -1,0 +1,10 @@
+.env
+sessions/
+downloads/
+temp/
+logs/
+database/*.db
+node_modules/
+.venv/
+__pycache__/
+*.pyc
