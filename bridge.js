@@ -122,4 +122,4 @@ async function main() {
   await client.initialize();
 }
 
-main().catch((err) => { console.error('خطأ قاتل في الجسر:', err.message); process.exit(1); });
+main().catch(async (err) => { console.error('خطأ قاتل في الجسر:', err.message); await new Promise((r) => setTimeout(r, 60000)); process.exit(1); });
