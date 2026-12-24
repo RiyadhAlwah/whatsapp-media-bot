@@ -69,10 +69,10 @@ async function connect(phone) {
     for (const msg of messages) {
       if (!msg.message || msg.key.fromMe) continue;
       const rawJid = msg.key.remoteJid || '';
-      const jid = msg.key.remoteJidAlt || rawJid;
+      const jid = msg.key.senderPn || msg.key.participantPn || msg.key.remoteJidAlt || rawJid;
       console.log('رسالة واردة:', rawJid.split('@')[1] || 'unknown');
       if (!jid.endsWith('@s.whatsapp.net') && !jid.endsWith('@lid')) continue;
-      jidMap.set(fromJid(jid), rawJid);
+      jidMap.set(fromJid(jid), jid.endsWith('@s.whatsapp.net') ? jid : rawJid); console.log('معرف الرد:', jid.split('@')[1]);
       try {
         await fetch(`${API_URL}/incoming`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Internal-Token': TOKEN }, body: JSON.stringify({ chatId: fromJid(jid), body: textOf(msg) }) });
       } catch (e) { console.error('تعذر تمرير الرسالة:', e.message); }
