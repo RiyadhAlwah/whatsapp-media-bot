@@ -53,7 +53,7 @@ async function main() {
 
   client.on('qr', async () => {
     // لا نعرض QR. نطلب كود اقتران حقيقيًا من المكتبة، مع منع التكرار السريع.
-    if (ready || Date.now() - pairingRequestedAt < 60000) return;
+    if (ready || Date.now() - pairingRequestedAt < 180000) return;
     pairingRequestedAt = Date.now();
     try {
       const code = await client.requestPairingCode(phone);
@@ -64,7 +64,6 @@ async function main() {
       console.log('========================================\n');
     } catch (err) {
       console.error('فشل طلب كود الاقتران:', err.message);
-      pairingRequestedAt = 0;
     }
   });
   client.on('authenticated', () => console.log('تمت المصادقة، الجلسة محفوظة محليًا.'));
