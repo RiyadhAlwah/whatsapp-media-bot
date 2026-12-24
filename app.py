@@ -70,7 +70,7 @@ async def incoming(request: Request, x_internal_token: str | None = Header(defau
         raise HTTPException(status_code=400, detail="chatId required")
     async def _run():
         try:
-            await handler.handle(chat_id, body)
+            log.info("معالجة رسالة طولها %s تبدأ بـ %s", len(body), body[:20]); await handler.handle(chat_id, body); log.info("انتهت معالجة الرسالة")
         except Exception:
             log.exception("خطأ معالجة رسالة")
     asyncio.create_task(_run())
