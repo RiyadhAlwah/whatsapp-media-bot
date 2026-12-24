@@ -15,6 +15,7 @@ const AUTH_DIR = path.join(process.env.DATA_DIR || ROOT, 'sessions', 'baileys');
 let sock = null;
 let ready = false;
 let pairingRequested = false;
+const jidMap = new Map();
 
 function loadDotenv(file) {
   if (!fs.existsSync(file)) return;
@@ -30,8 +31,8 @@ async function askPhone() {
   phone = await new Promise((resolve) => rl.question('رقم واتساب مع مفتاح الدولة بدون +: ', (a) => { rl.close(); resolve(a); }));
   return phone.replace(/\D/g, '');
 }
-const toJid = (id) => String(id).replace('@c.us', '@s.whatsapp.net');
-const fromJid = (id) => String(id).replace('@s.whatsapp.net', '@c.us');
+const toJid = (id) => jidMap.get(String(id)) || String(id).replace('@c.us', '@s.whatsapp.net');
+const fromJid = (id) => String(id).replace('@s.whatsapp.net', '@c.us').replace('@lid', '@c.us');
 function textOf(msg) {
   const m = msg.message || {};
   return m.conversation || m.extendedTextMessage?.text || m.imageMessage?.caption || m.videoMessage?.caption || '';
@@ -67,9 +68,11 @@ async function connect(phone) {
     if (type !== 'notify') return;
     for (const msg of messages) {
       if (!msg.message || msg.key.fromMe) continue;
-      const jid = msg.key.remoteJidAlt || msg.key.remoteJid || '';
-      console.log('رسالة واردة:', (msg.key.remoteJid || '').split('@')[1] || 'unknown');
-      if (!jid.endsWith('@s.whatsapp.net')) continue;
+      const rawJid = msg.key.remoteJid || '';
+      const jid = msg.key.remoteJidAlt || rawJid;
+      console.log('رسالة واردة:', rawJid.split('@')[1] || 'unknown');
+      if (!jid.endsWith('@s.whatsapp.net') && !jid.endsWith('@lid')) continue;
+      jidMap.set(fromJid(jid), rawJid);
       try {
         await fetch(`${API_URL}/incoming`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Internal-Token': TOKEN }, body: JSON.stringify({ chatId: fromJid(jid), body: textOf(msg) }) });
       } catch (e) { console.error('تعذر تمرير الرسالة:', e.message); }
