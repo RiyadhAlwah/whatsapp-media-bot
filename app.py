@@ -68,7 +68,12 @@ async def incoming(request: Request, x_internal_token: str | None = Header(defau
     chat_id, body = str(data.get("chatId", "")), str(data.get("body", ""))
     if not chat_id:
         raise HTTPException(status_code=400, detail="chatId required")
-    asyncio.create_task(handler.handle(chat_id, body))
+    async def _run():
+        try:
+            await handler.handle(chat_id, body)
+        except Exception:
+            log.exception("خطأ معالجة رسالة")
+    asyncio.create_task(_run())
     return {"ok": True}
 
 if __name__ == "__main__":
