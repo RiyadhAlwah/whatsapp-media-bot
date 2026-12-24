@@ -67,7 +67,8 @@ async function connect(phone) {
     if (type !== 'notify') return;
     for (const msg of messages) {
       if (!msg.message || msg.key.fromMe) continue;
-      const jid = msg.key.remoteJid || '';
+      const jid = msg.key.remoteJidAlt || msg.key.remoteJid || '';
+      console.log('رسالة واردة:', (msg.key.remoteJid || '').split('@')[1] || 'unknown');
       if (!jid.endsWith('@s.whatsapp.net')) continue;
       try {
         await fetch(`${API_URL}/incoming`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Internal-Token': TOKEN }, body: JSON.stringify({ chatId: fromJid(jid), body: textOf(msg) }) });
